@@ -8,13 +8,15 @@ Run `supabase/migrations/202612210001_create_reviews.sql` in the Supabase SQL Ed
 
 Set these secrets in the Supabase Dashboard or with the Supabase CLI:
 
-- `WEB3FORMS_ACCESS_KEY` — the existing Web3Forms access key
+- `RESEND_API_KEY` — required for HTML emails with approval/rejection buttons
+- `RESEND_FROM_EMAIL` — optional verified sender address, for example `reviews@yourdomain.com`
+- `WEB3FORMS_ACCESS_KEY` — fallback only; it will not render the HTML buttons
 - `REVIEW_NOTIFICATION_EMAIL` — `spartak.av100@gmail.com`
 
 CLI example:
 
 ```bash
-supabase secrets set WEB3FORMS_ACCESS_KEY="YOUR_KEY" REVIEW_NOTIFICATION_EMAIL="spartak.av100@gmail.com"
+supabase secrets set RESEND_API_KEY="YOUR_RESEND_KEY" RESEND_FROM_EMAIL="onboarding@resend.dev" REVIEW_NOTIFICATION_EMAIL="spartak.av100@gmail.com"
 ```
 
 The Edge runtime already supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.

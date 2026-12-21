@@ -1,0 +1,7 @@
+project_id = "gpaintings"
+
+[functions.submit-feedback]
+verify_jwt = false
+
+[functions.moderate-review]
+verify_jwt = false

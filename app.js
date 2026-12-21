@@ -36,40 +36,14 @@ const PROJECTS = [
   { id: 35, category: "interior", title: "Aubergine Paneling & Rust Chair", src: "assets/698bd2_f47b5e3e7f3c4f3690045d00c46bebb7~mv2.png" },
   { id: 36, category: "interior", title: "Teal Feature Wall & Mustard Seating", src: "assets/698bd2_f290d5402e574417bbff1332e5636bd7~mv2.png" },
   { id: 37, category: "consultation", title: "Floorplans & Blue Paint Chips", src: "assets/698bd2_fe404c7703bb49a6afb2c0daec885f5d~mv2.png" },
-];
+};
 
-const INITIAL_REVIEWS = [
-  { author: "Colin & Sarah Jones (2024)", rating: 5, year: "2024", text: "Georgi did an amazing job redecorating our living room and worked around replastering delays." },
-  { author: "Richard (2024)", rating: 5, year: "2024", text: "Really appreciated Georgi's reliable, clean service redecorating our hallway." },
-  { author: "Al (2024)", rating: 5, year: "2024", text: "Quick, clean, tidy, and an honest quote ahead of new carpets." },
-  { author: "Jasmine Shoker (2023)", rating: 5, year: "2023", text: "Fresh, bright cottage exterior transformation completed to a high standard." },
-];
-
-const STORAGE_KEY = "gpaintings_reviews_v1";
+const SUPABASE_URL = "https://xelppkcflphjonsffqxz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_XzvqG_u_FcQj3lPORpBUBA_P-GDahoq";
+const SUBMIT_FEEDBACK_URL = `${SUPABASE_URL}/functions/v1/submit-feedback`;
 const CONTACT_NOTIFY_EMAIL = "spartak.av100@gmail.com";
-const WEB3FORMS_ACCESS_KEY = "52713734-1338-4b94-9247-2e6b3e97ff52";
 
-function isPublishableReview(review) {
-  const rating = Number(review?.rating);
-  return Number.isFinite(rating) && rating >= 4 && Boolean(String(review?.text || "").trim());
-}
-
-function loadReviews() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [...INITIAL_REVIEWS];
-    const saved = JSON.parse(raw);
-    if (Array.isArray(saved)) {
-      const publishable = saved.filter(isPublishableReview);
-      if (publishable.length) return publishable;
-    }
-  } catch (err) {
-    console.warn("Could not parse saved reviews, resetting:", err);
-  }
-  return [...INITIAL_REVIEWS];
-}
-
-let allReviews = loadReviews();
+let allReviews = [];
 let activeFilter = "all";
 let showAllReviews = false;
 let lightboxIndex = 0;
@@ -242,6 +216,8 @@ mapViewButtons.forEach((btn) => {
   });
 });
 
+const WEB3FORMS_ACCESS_KEY = "52713734-1338-4b94-9247-2e6b3e97ff52";
+
 const feedbackForm = document.getElementById("feedback-form");
 const feedbackStatus = document.getElementById("feedback-status");
 
@@ -258,68 +234,28 @@ feedbackForm?.addEventListener("submit", async (e) => {
   const submitBtn = feedbackForm.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
 
-  const entry = { author: `${reviewer} (${year})`, rating, year, text };
-  const shouldPublishLocally = rating >= 4;
-
-  if (shouldPublishLocally) {
-    allReviews = [entry, ...allReviews.filter(isPublishableReview)];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allReviews));
-    } catch {}
-    showAllReviews = true;
-    renderReviews();
-  }
-
   try {
-    if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY") {
-      const mailtoHref =
-        `mailto:${encodeURIComponent(CONTACT_NOTIFY_EMAIL)}` +
-        `?subject=${encodeURIComponent(`New Client Feedback (${rating}/5) from ${reviewer}`)}` +
-        `&body=${encodeURIComponent(`Reviewer: ${reviewer}\nRating: ${rating} / 5\nYear: ${year}\n\n${text}`)}`;
-      window.location.href = mailtoHref;
-      feedbackStatus.textContent = shouldPublishLocally
-        ? `Add your Web3Forms key in app.js for automatic email to ${CONTACT_NOTIFY_EMAIL}.`
-        : `Thanks—opened your mail app to ${CONTACT_NOTIFY_EMAIL} for private review (only 4–5★ reviews are published automatically).`;
-      feedbackStatus.className = "text-sm font-medium text-amber-700";
-      feedbackStatus.classList.remove("hidden");
-      feedbackForm.reset();
-      return;
-    }
-
-    const sent = await sendWeb3FormsPayload({
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject: `New Client Feedback (${rating}/5) from ${reviewer}`,
-      from_name: reviewer,
-      recipient_note: CONTACT_NOTIFY_EMAIL,
-      submission_type: "feedback",
-      reviewer,
-      rating: `${rating} / 5`,
-      year,
-      review: text,
+    const response = await fetch(SUBMIT_FEEDBACK_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+      },
+      body: JSON.stringify({ reviewer, rating, year, review: text }),
     });
 
-    if (!sent) {
-      feedbackStatus.textContent = shouldPublishLocally
-        ? `Feedback saved locally, but email delivery to ${CONTACT_NOTIFY_EMAIL} failed.`
-        : `Email delivery to ${CONTACT_NOTIFY_EMAIL} failed; feedback was not published.`;
-      feedbackStatus.className = "text-sm font-medium text-rose-700";
-      feedbackStatus.classList.remove("hidden");
-      return;
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Feedback could not be submitted");
     }
 
-    if (shouldPublishLocally) {
-      feedbackStatus.textContent = "";
-      feedbackStatus.classList.add("hidden");
-    } else {
-      feedbackStatus.textContent = `Thanks—your feedback was emailed to ${CONTACT_NOTIFY_EMAIL} for private review (only 4–5★ reviews are published automatically).`;
-      feedbackStatus.className = "text-sm font-medium text-emerald-700";
-      feedbackStatus.classList.remove("hidden");
-    }
+    feedbackStatus.textContent = "Thanks! Your feedback was submitted and is awaiting approval before it can appear on the website.";
+    feedbackStatus.className = "text-sm font-medium text-emerald-700";
+    feedbackStatus.classList.remove("hidden");
     feedbackForm.reset();
-  } catch {
-    feedbackStatus.textContent = shouldPublishLocally
-      ? `Feedback saved locally, but a network error prevented emailing ${CONTACT_NOTIFY_EMAIL}.`
-      : `Network error prevented emailing ${CONTACT_NOTIFY_EMAIL}; feedback was not published.`;
+  } catch (error) {
+    console.error(error);
+    feedbackStatus.textContent = "Could not submit feedback. Please try again or contact us directly.";
     feedbackStatus.className = "text-sm font-medium text-rose-700";
     feedbackStatus.classList.remove("hidden");
   } finally {
@@ -389,5 +325,33 @@ contactForm?.addEventListener("submit", async (e) => {
   }
 });
 
+async function loadApprovedReviews() {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/reviews?select=reviewer_name,rating,year,text&status=eq.approved&order=created_at.desc`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      },
+    );
+
+    if (!response.ok) throw new Error(`Could not load reviews: ${response.status}`);
+    const reviews = await response.json();
+    allReviews = reviews.map((review) => ({
+      author: `${review.reviewer_name}${review.year ? ` (${review.year})` : ""}`,
+      rating: review.rating,
+      year: String(review.year || ""),
+      text: review.text,
+    }));
+  } catch (error) {
+    console.warn(error);
+    allReviews = [];
+  }
+  renderReviews();
+}
+
+loadApprovedReviews();
 renderReviews();
 renderGallery();

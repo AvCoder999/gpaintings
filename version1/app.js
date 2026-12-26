@@ -36,11 +36,8 @@ const PROJECTS = [
   { id: 35, category: "interior", title: "Aubergine Paneling & Rust Chair", src: "assets/698bd2_f47b5e3e7f3c4f3690045d00c46bebb7~mv2.png" },
   { id: 36, category: "interior", title: "Teal Feature Wall & Mustard Seating", src: "assets/698bd2_f290d5402e574417bbff1332e5636bd7~mv2.png" },
   { id: 37, category: "consultation", title: "Floorplans & Blue Paint Chips", src: "assets/698bd2_fe404c7703bb49a6afb2c0daec885f5d~mv2.png" },
-};
+];
 
-const SUPABASE_URL = "https://xelppkcflphjonsffqxz.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_XzvqG_u_FcQj3lPORpBUBA_P-GDahoq";
-const SUBMIT_FEEDBACK_URL = `${SUPABASE_URL}/functions/v1/submit-feedback`;
 const CONTACT_NOTIFY_EMAIL = "spartak.av100@gmail.com";
 
 let allReviews = [];
@@ -93,7 +90,7 @@ function renderGallery() {
     card.type = "button";
     card.className = "gallery-card text-left";
     card.innerHTML = `
-      <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+      <img src="../${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" />
       <div class="p-3.5 flex items-center justify-between gap-2">
         <span class="font-medium text-sm truncate">${escapeHtml(item.title)}</span>
         <span class="text-xs uppercase text-slate-500 shrink-0">${escapeHtml(item.category)}</span>
@@ -109,7 +106,7 @@ function openLightbox(index) {
   if (!items.length || !lightbox || !lightboxImg) return;
   lightboxIndex = (index + items.length) % items.length;
   const current = items[lightboxIndex];
-  lightboxImg.src = current.src;
+  lightboxImg.src = `../${current.src}`;
   lightboxImg.alt = current.title;
   if (lightboxCaption) lightboxCaption.textContent = current.title;
   if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${items.length}`;
@@ -124,8 +121,16 @@ function renderReviews() {
   if (!reviewsList) return;
   const visible = showAllReviews ? allReviews : allReviews.slice(0, 2);
   if (reviewsCount) {
-    reviewsCount.textContent = `${allReviews.length} verified & submitted reviews`;
+    reviewsCount.textContent = allReviews.length
+      ? `${allReviews.length} published reviews`
+      : "No reviews have been published yet";
   }
+  if (!visible.length) {
+    reviewsList.innerHTML = '<p class="text-sm text-slate-500 md:col-span-2">Check back soon for client reviews.</p>';
+    if (toggleReviewsBtn) toggleReviewsBtn.classList.add("hidden");
+    return;
+  }
+  if (toggleReviewsBtn) toggleReviewsBtn.classList.remove("hidden");
   reviewsList.innerHTML = visible
     .map(
       (r) => `
@@ -235,21 +240,20 @@ feedbackForm?.addEventListener("submit", async (e) => {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const response = await fetch(SUBMIT_FEEDBACK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-      },
-      body: JSON.stringify({ reviewer, rating, year, review: text }),
+    const sent = await sendWeb3FormsPayload({
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: `New Client Feedback from ${reviewer}`,
+      from_name: reviewer,
+      recipient_note: CONTACT_NOTIFY_EMAIL,
+      submission_type: "client_feedback",
+      reviewer,
+      rating,
+      year,
+      message: text,
     });
+    if (!sent) throw new Error("Feedback could not be submitted");
 
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Feedback could not be submitted");
-    }
-
-    feedbackStatus.textContent = "Thanks! Your feedback was submitted and is awaiting approval before it can appear on the website.";
+    feedbackStatus.textContent = "Thanks! Your feedback was sent for review.";
     feedbackStatus.className = "text-sm font-medium text-emerald-700";
     feedbackStatus.classList.remove("hidden");
     feedbackForm.reset();
@@ -325,33 +329,5 @@ contactForm?.addEventListener("submit", async (e) => {
   }
 });
 
-async function loadApprovedReviews() {
-  try {
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/reviews?select=reviewer_name,rating,year,text&status=eq.approved&order=created_at.desc`,
-      {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      },
-    );
-
-    if (!response.ok) throw new Error(`Could not load reviews: ${response.status}`);
-    const reviews = await response.json();
-    allReviews = reviews.map((review) => ({
-      author: `${review.reviewer_name}${review.year ? ` (${review.year})` : ""}`,
-      rating: review.rating,
-      year: String(review.year || ""),
-      text: review.text,
-    }));
-  } catch (error) {
-    console.warn(error);
-    allReviews = [];
-  }
-  renderReviews();
-}
-
-loadApprovedReviews();
 renderReviews();
 renderGallery();

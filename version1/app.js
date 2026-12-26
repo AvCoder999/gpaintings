@@ -38,38 +38,9 @@ const PROJECTS = [
   { id: 37, category: "consultation", title: "Floorplans & Blue Paint Chips", src: "assets/698bd2_fe404c7703bb49a6afb2c0daec885f5d~mv2.png" },
 ];
 
-const INITIAL_REVIEWS = [
-  { author: "Colin & Sarah Jones (2024)", rating: 5, year: "2024", text: "Georgi did an amazing job redecorating our living room and worked around replastering delays." },
-  { author: "Richard (2024)", rating: 5, year: "2024", text: "Really appreciated Georgi's reliable, clean service redecorating our hallway." },
-  { author: "Al (2024)", rating: 5, year: "2024", text: "Quick, clean, tidy, and an honest quote ahead of new carpets." },
-  { author: "Jasmine Shoker (2023)", rating: 5, year: "2023", text: "Fresh, bright cottage exterior transformation completed to a high standard." },
-];
-
-const STORAGE_KEY = "gpaintings_reviews_v1";
 const CONTACT_NOTIFY_EMAIL = "spartak.av100@gmail.com";
-const WEB3FORMS_ACCESS_KEY = "52713734-1338-4b94-9247-2e6b3e97ff52";
 
-function isPublishableReview(review) {
-  const rating = Number(review?.rating);
-  return Number.isFinite(rating) && rating >= 4 && Boolean(String(review?.text || "").trim());
-}
-
-function loadReviews() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [...INITIAL_REVIEWS];
-    const saved = JSON.parse(raw);
-    if (Array.isArray(saved)) {
-      const publishable = saved.filter(isPublishableReview);
-      if (publishable.length) return publishable;
-    }
-  } catch (err) {
-    console.warn("Could not parse saved reviews, resetting:", err);
-  }
-  return [...INITIAL_REVIEWS];
-}
-
-let allReviews = loadReviews();
+let allReviews = [];
 let activeFilter = "all";
 let showAllReviews = false;
 let lightboxIndex = 0;
@@ -119,7 +90,7 @@ function renderGallery() {
     card.type = "button";
     card.className = "gallery-card text-left";
     card.innerHTML = `
-      <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+      <img src="../${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" />
       <div class="p-3.5 flex items-center justify-between gap-2">
         <span class="font-medium text-sm truncate">${escapeHtml(item.title)}</span>
         <span class="text-xs uppercase text-slate-500 shrink-0">${escapeHtml(item.category)}</span>
@@ -135,7 +106,7 @@ function openLightbox(index) {
   if (!items.length || !lightbox || !lightboxImg) return;
   lightboxIndex = (index + items.length) % items.length;
   const current = items[lightboxIndex];
-  lightboxImg.src = current.src;
+  lightboxImg.src = `../${current.src}`;
   lightboxImg.alt = current.title;
   if (lightboxCaption) lightboxCaption.textContent = current.title;
   if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${items.length}`;
@@ -150,8 +121,16 @@ function renderReviews() {
   if (!reviewsList) return;
   const visible = showAllReviews ? allReviews : allReviews.slice(0, 2);
   if (reviewsCount) {
-    reviewsCount.textContent = `${allReviews.length} verified & submitted reviews`;
+    reviewsCount.textContent = allReviews.length
+      ? `${allReviews.length} published reviews`
+      : "No reviews have been published yet";
   }
+  if (!visible.length) {
+    reviewsList.innerHTML = '<p class="text-sm text-slate-500 md:col-span-2">Check back soon for client reviews.</p>';
+    if (toggleReviewsBtn) toggleReviewsBtn.classList.add("hidden");
+    return;
+  }
+  if (toggleReviewsBtn) toggleReviewsBtn.classList.remove("hidden");
   reviewsList.innerHTML = visible
     .map(
       (r) => `
@@ -242,6 +221,8 @@ mapViewButtons.forEach((btn) => {
   });
 });
 
+const WEB3FORMS_ACCESS_KEY = "52713734-1338-4b94-9247-2e6b3e97ff52";
+
 const feedbackForm = document.getElementById("feedback-form");
 const feedbackStatus = document.getElementById("feedback-status");
 
@@ -258,68 +239,27 @@ feedbackForm?.addEventListener("submit", async (e) => {
   const submitBtn = feedbackForm.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
 
-  const entry = { author: `${reviewer} (${year})`, rating, year, text };
-  const shouldPublishLocally = rating >= 4;
-
-  if (shouldPublishLocally) {
-    allReviews = [entry, ...allReviews.filter(isPublishableReview)];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allReviews));
-    } catch {}
-    showAllReviews = true;
-    renderReviews();
-  }
-
   try {
-    if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY") {
-      const mailtoHref =
-        `mailto:${encodeURIComponent(CONTACT_NOTIFY_EMAIL)}` +
-        `?subject=${encodeURIComponent(`New Client Feedback (${rating}/5) from ${reviewer}`)}` +
-        `&body=${encodeURIComponent(`Reviewer: ${reviewer}\nRating: ${rating} / 5\nYear: ${year}\n\n${text}`)}`;
-      window.location.href = mailtoHref;
-      feedbackStatus.textContent = shouldPublishLocally
-        ? `Add your Web3Forms key in app.js for automatic email to ${CONTACT_NOTIFY_EMAIL}.`
-        : `Thanks—opened your mail app to ${CONTACT_NOTIFY_EMAIL} for private review (only 4–5★ reviews are published automatically).`;
-      feedbackStatus.className = "text-sm font-medium text-amber-700";
-      feedbackStatus.classList.remove("hidden");
-      feedbackForm.reset();
-      return;
-    }
-
     const sent = await sendWeb3FormsPayload({
       access_key: WEB3FORMS_ACCESS_KEY,
-      subject: `New Client Feedback (${rating}/5) from ${reviewer}`,
+      subject: `New Client Feedback from ${reviewer}`,
       from_name: reviewer,
       recipient_note: CONTACT_NOTIFY_EMAIL,
-      submission_type: "feedback",
+      submission_type: "client_feedback",
       reviewer,
-      rating: `${rating} / 5`,
+      rating,
       year,
-      review: text,
+      message: text,
     });
+    if (!sent) throw new Error("Feedback could not be submitted");
 
-    if (!sent) {
-      feedbackStatus.textContent = shouldPublishLocally
-        ? `Feedback saved locally, but email delivery to ${CONTACT_NOTIFY_EMAIL} failed.`
-        : `Email delivery to ${CONTACT_NOTIFY_EMAIL} failed; feedback was not published.`;
-      feedbackStatus.className = "text-sm font-medium text-rose-700";
-      feedbackStatus.classList.remove("hidden");
-      return;
-    }
-
-    if (shouldPublishLocally) {
-      feedbackStatus.textContent = "";
-      feedbackStatus.classList.add("hidden");
-    } else {
-      feedbackStatus.textContent = `Thanks—your feedback was emailed to ${CONTACT_NOTIFY_EMAIL} for private review (only 4–5★ reviews are published automatically).`;
-      feedbackStatus.className = "text-sm font-medium text-emerald-700";
-      feedbackStatus.classList.remove("hidden");
-    }
+    feedbackStatus.textContent = "Thanks! Your feedback was sent for review.";
+    feedbackStatus.className = "text-sm font-medium text-emerald-700";
+    feedbackStatus.classList.remove("hidden");
     feedbackForm.reset();
-  } catch {
-    feedbackStatus.textContent = shouldPublishLocally
-      ? `Feedback saved locally, but a network error prevented emailing ${CONTACT_NOTIFY_EMAIL}.`
-      : `Network error prevented emailing ${CONTACT_NOTIFY_EMAIL}; feedback was not published.`;
+  } catch (error) {
+    console.error(error);
+    feedbackStatus.textContent = "Could not submit feedback. Please try again or contact us directly.";
     feedbackStatus.className = "text-sm font-medium text-rose-700";
     feedbackStatus.classList.remove("hidden");
   } finally {

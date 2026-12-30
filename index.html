@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Georgi's Painting Services — interior painting, exterior masonry, and bespoke colour consultation in Shifnal and Shropshire." />
+  <meta name="theme-color" content="#f9f7f4" />
+  <title>Georgi's Painting Services | Shifnal, Shropshire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { alabaster: '#F9F7F4', cream: '#F2EEE8', ink: '#18191B', muted: '#61605B', forest: '#183A32', midnight: '#0F2B46', terracotta: '#B8845B', hairline: '#E2DDD5' },
+      fontFamily: { serif: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+    } } };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body class="bg-alabaster text-ink selection:bg-forest selection:text-alabaster">
+  <header class="fixed inset-x-0 top-0 z-50 nav-glass">
+    <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
+      <a href="#top" class="group flex flex-col">
+        <span class="font-serif text-2xl font-medium tracking-[0.18em] group-hover:text-forest">GEORGI'S</span>
+        <span class="text-[10px] uppercase tracking-[0.26em] text-muted">Painting &amp; Decorating · Shifnal</span>
+      </a>
+      <nav class="hidden items-center gap-8 text-[13px] uppercase tracking-wider md:flex" aria-label="Main navigation">
+        <a href="#services" class="hover:text-terracotta">Services</a><a href="#portfolio" class="hover:text-terracotta">Portfolio</a><a href="#service-map" class="hover:text-terracotta">Service Area</a><a href="#reviews" class="hover:text-terracotta">Reviews</a>
+        <a href="#quote" class="rounded-full bg-ink px-5 py-2.5 text-alabaster hover:bg-forest">Request a Quote</a>
+      </nav>
+      <button id="mobileMenuBtn" class="rounded-full border border-hairline p-2.5 md:hidden" type="button" aria-label="Open navigation menu" aria-expanded="false"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 7.5h16.5M3.75 16.5h16.5" /></svg></button>
+    </div>
+    <nav id="mobileMenu" class="hidden space-y-4 border-t border-hairline bg-alabaster px-6 py-5 md:hidden" aria-label="Mobile navigation">
+      <a href="#services" class="mobile-link block">Services</a><a href="#portfolio" class="mobile-link block">Portfolio</a><a href="#service-map" class="mobile-link block">Service Area</a><a href="#reviews" class="mobile-link block">Reviews</a><a href="#quote" class="mobile-link block">Request a Quote</a>
+    </nav>
+  </header>
+
+  <main id="top" class="pt-20">
+    <section class="border-b border-hairline">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:min-h-[calc(100vh-5rem)] lg:grid-cols-2 lg:py-20">
+        <div class="reveal space-y-7">
+          <div class="inline-flex items-center gap-3 rounded-full border border-hairline bg-cream/70 px-4 py-1.5"><span class="h-1.5 w-1.5 rounded-full bg-forest"></span><span class="text-[11px] uppercase tracking-[0.18em] text-muted">Shropshire &amp; West Midlands · Local craftsmanship</span></div>
+          <h1 class="font-serif text-5xl font-normal leading-[1.04] sm:text-6xl">Bespoke Painting &amp; <span class="italic text-forest">Architectural</span> Finishing in Shifnal</h1>
+          <p class="max-w-xl text-[15px] font-light leading-relaxed text-muted sm:text-base">From beautiful interior finishes and weatherproof exterior masonry to considered colour consultations, Georgi's Painting Services brings care and precision to homes across Shifnal, Telford, and Shropshire.</p>
+          <div class="flex flex-wrap gap-4 pt-2"><a href="#portfolio" class="rounded-full bg-ink px-7 py-3.5 text-xs uppercase tracking-widest text-alabaster hover:bg-forest">Explore Portfolio</a><a href="#quote" class="rounded-full border border-ink/30 px-7 py-3.5 text-xs uppercase tracking-widest hover:border-terracotta hover:text-terracotta">Free Quote</a></div>
+          <div class="grid max-w-lg grid-cols-3 gap-6 border-t border-hairline pt-8"><div><p class="font-serif text-3xl">4.9<span class="text-terracotta">/5</span></p><p class="mt-1.5 text-[11px] uppercase tracking-widest text-muted">Client Rating</p></div><div><p class="font-serif text-3xl">180+</p><p class="mt-1.5 text-[11px] uppercase tracking-widest text-muted">Homes Finished</p></div><div><p class="font-serif text-3xl">25<span class="ml-1 font-sans text-sm text-muted">mi</span></p><p class="mt-1.5 text-[11px] uppercase tracking-widest text-muted">Service Radius</p></div></div>
+        </div>
+        <div class="reveal relative flex justify-center lg:justify-end">
+          <figure class="group relative aspect-[4/5] w-full max-w-[490px] overflow-hidden rounded-2xl border border-hairline bg-midnight shadow-2xl shadow-ink/10"><img src="assets/698bd2_8da5c31836a44b78bfaf9f7f6e609404~mv2.png" alt="Navy paneled lounge with a velvet chair" class="img-zoom h-full w-full object-cover" /><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-6 text-alabaster"><span class="text-[10px] uppercase tracking-[0.22em]">Featured Commission</span><p class="font-serif text-2xl">Midnight Navy Drawing Room</p></figcaption></figure>
+          <img class="img-zoom absolute -bottom-6 left-0 hidden aspect-square w-44 rounded-2xl border-4 border-alabaster object-cover shadow-xl sm:block xl:-left-8" src="assets/698bd2_13dae5c3abc94beab17122731c576e26~mv2.png" alt="Paint colours and decorating tools" />
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="border-b border-hairline py-24 sm:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="reveal mb-14 max-w-3xl"><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Our Disciplines</p><h2 class="font-serif text-4xl font-normal leading-tight sm:text-5xl">Measured preparation, timeless pigments, immaculate lines.</h2><p class="mt-5 max-w-2xl text-sm font-light leading-relaxed text-muted">Every surface is carefully filled, sanded, primed, and finished with quality paints chosen for the space.</p></div>
+        <div class="grid gap-7 md:grid-cols-3">
+          <article class="service-card reveal"><span class="service-number">01 · Interior</span><h3>Interior Painting &amp; Finishing</h3><p>Beautiful matte finishes, heritage tones, and crisp woodwork for period cottages and contemporary homes.</p><ul><li>Walls, ceilings, panelling &amp; coving</li><li>Careful preparation and sanding</li><li>Cabinetry and staircase refinishing</li><li>Furniture and floor protection</li></ul></article>
+          <article class="service-card reveal"><span class="service-number">02 · Exterior</span><h3>Exterior Weatherproof Masonry</h3><p>Breathable masonry coatings and joinery protection to stand up to Shropshire weather and lift kerb appeal.</p><ul><li>Render, pebbledash &amp; brickwork</li><li>Windows, doors &amp; fascias</li><li>Surface washing and crack repair</li><li>Durable exterior finishes</li></ul></article>
+          <article class="service-card reveal"><span class="service-number">03 · Consultation</span><h3>Bespoke Colour Consultation</h3><p>One-to-one colour guidance, considering natural light, architecture, and your existing furnishings.</p><ul><li>In-home daylight and lamp testing</li><li>Whole-home colour flow</li><li>Curated paint and swatch options</li><li>Room-by-room finish planning</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="portfolio" class="border-b border-hairline bg-cream/35 py-24 sm:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <div class="reveal mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Selected Portfolio</p><h2 class="font-serif text-4xl sm:text-5xl">Curated interiors &amp; tonal studies</h2></div><div id="portfolioFilters" class="flex flex-wrap gap-2" role="group" aria-label="Filter portfolio"><button class="filter-tab active" data-filter="all">All</button><button class="filter-tab" data-filter="interior">Interior</button><button class="filter-tab" data-filter="consultation">Colour Consultation</button><button class="filter-tab" data-filter="exterior">Exterior</button></div></div>
+        <div id="portfolioGrid" class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="service-map" class="overflow-hidden border-b border-hairline bg-ink py-24 text-alabaster sm:py-28">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
+        <div class="reveal space-y-7"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Service Area</p><h2 class="font-serif text-4xl sm:text-5xl">Rooted in Shifnal, serving across Shropshire</h2><p class="mt-4 text-sm font-light leading-relaxed text-alabaster/70">Choose a nearby town to see more about our local service coverage.</p></div><div id="cityButtons" class="flex flex-wrap gap-2.5"></div><div class="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-6"><div class="flex items-center justify-between"><div><p id="cityTag" class="text-[10px] uppercase tracking-widest text-terracotta">Headquarters</p><h3 id="cityName" class="font-serif text-3xl">Shifnal</h3></div><span id="cityDistance" class="rounded-full bg-forest px-3 py-1 text-xs">0 miles</span></div><p id="cityDesc" class="text-sm font-light leading-relaxed text-alabaster/75"></p><div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-4"><div><p class="text-[10px] uppercase tracking-widest text-alabaster/50">Projects completed</p><p id="cityProjects" class="font-serif text-2xl">64</p></div><div><p class="text-[10px] uppercase tracking-widest text-alabaster/50">Response time</p><p id="cityResponse" class="font-serif text-2xl">Within 24 hrs</p></div></div></div></div>
+        <div class="reveal flex justify-center"><div class="globe-wrap"><canvas id="globeCanvas" aria-label="Illustration of the Shropshire service area"></canvas><span>Shifnal · Telford · Shropshire</span></div></div>
+      </div>
+    </section>
+
+    <section id="reviews" class="border-b border-hairline py-24 sm:py-28">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8"><div class="reveal mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Homeowner Reviews</p><h2 class="font-serif text-4xl sm:text-5xl">Trusted by Shropshire homes</h2><p class="mt-4 text-sm text-muted">★★★★★ &nbsp; 4.9 / 5 · Client feedback</p></div><div id="reviewFilters" class="flex flex-wrap gap-2"><button class="filter-tab active" data-review-filter="all">All</button><button class="filter-tab" data-review-filter="interior">Interior</button><button class="filter-tab" data-review-filter="exterior">Exterior</button><button class="filter-tab" data-review-filter="consultation">Consultation</button></div></div><div id="reviewsGrid" class="grid gap-7 md:grid-cols-2 lg:grid-cols-3"></div></div>
+    </section>
+
+    <section id="quote" class="bg-cream/45 py-24 sm:py-28">
+      <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
+        <div class="reveal space-y-7"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Request a Quote</p><h2 class="font-serif text-4xl sm:text-5xl">Begin your next room with a considered estimate.</h2><p class="mt-4 text-sm font-light leading-relaxed text-muted">Share a few details about your project and preferred timescale. We’ll be in touch to discuss a complimentary site visit.</p></div><div class="space-y-5 border-t border-hairline pt-7 text-sm"><p><span class="block text-[10px] uppercase tracking-widest text-muted">Service Area</span>Shifnal, Shropshire, United Kingdom</p><p><span class="block text-[10px] uppercase tracking-widest text-muted">Email</span><a class="font-medium hover:text-forest" href="mailto:hello@gpaintings.co.uk">hello@gpaintings.co.uk</a></p><p><span class="block text-[10px] uppercase tracking-widest text-muted">Typical Hours</span>Monday – Saturday · 08:00 – 18:00</p></div></div>
+        <div class="reveal rounded-2xl border border-hairline bg-white p-7 shadow-xl shadow-ink/5 sm:p-10"><form id="quoteForm" class="space-y-5"><div class="grid gap-5 sm:grid-cols-2"><label>Full Name *<input name="name" type="text" autocomplete="name" required placeholder="Your name" /></label><label>Email Address *<input name="email" type="email" autocomplete="email" required placeholder="you@example.co.uk" /></label></div><div class="grid gap-5 sm:grid-cols-2"><label>Phone Number<input name="phone" type="tel" autocomplete="tel" placeholder="Your phone number" /></label><label>Postcode *<input name="postcode" type="text" required placeholder="TF11 8AA" /></label></div><div class="grid gap-5 sm:grid-cols-2"><label>Service Type<select name="service"><option>Interior Painting &amp; Finishing</option><option>Exterior Weatherproof Masonry</option><option>Colour Consultation</option><option>Feature Finishes</option><option>Full Residence Refresh</option></select></label><label>Project Size<select name="size"><option>1 room / feature wall</option><option>2–3 rooms</option><option>Hallway, stairs &amp; landing</option><option>Full interior</option><option>Exterior masonry</option></select></label></div><label>Project Notes<textarea name="message" rows="4" placeholder="Tell us about your project and preferred timescale"></textarea></label><button class="w-full rounded-full bg-ink py-4 text-xs uppercase tracking-widest text-alabaster hover:bg-forest" type="submit">Submit Free Quote Request</button></form><div id="quoteSuccess" class="hidden py-8 text-center"><h3 class="font-serif text-3xl">Thank you for your enquiry</h3><p class="mt-3 text-sm text-muted">Your email application will open with your enquiry ready to send.</p><a id="emailQuoteLink" class="mt-5 inline-block rounded-full bg-forest px-6 py-3 text-xs uppercase tracking-widest text-white" href="mailto:hello@gpaintings.co.uk">Send enquiry by email</a></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-hairline py-12"><div class="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center"><div><p class="font-serif text-2xl tracking-[0.18em]">GEORGI'S</p><p class="mt-1 text-xs text-muted">Painting &amp; Decorating · Serving Shifnal and Shropshire</p></div><nav class="flex flex-wrap gap-5 text-xs uppercase tracking-wider text-muted"><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#reviews">Reviews</a><a href="#quote">Quote</a></nav><span class="text-xs text-muted">© 2026 Georgi's Painting Services</span></div></footer>
+
+  <div id="lightboxModal" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle"><div class="lightbox-panel"><button id="closeLightbox" class="lightbox-close" type="button" aria-label="Close project details">×</button><img id="lightboxImg" src="" alt="" /><div class="lightbox-copy"><p id="lightboxCategory" class="text-xs uppercase tracking-widest text-terracotta"></p><h2 id="lightboxTitle" class="font-serif text-3xl"></h2><p id="lightboxLocation" class="text-xs uppercase tracking-widest text-muted"></p><p id="lightboxDesc" class="text-sm leading-relaxed text-muted"></p><p class="text-[10px] uppercase tracking-widest text-muted">Colour palette</p><div id="lightboxSwatches" class="flex flex-wrap gap-2"></div><a href="#quote" id="lightboxQuoteCta" class="rounded-full bg-ink px-6 py-3 text-center text-xs uppercase tracking-widest text-white">Enquire about this finish</a></div></div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

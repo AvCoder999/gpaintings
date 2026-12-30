@@ -21,12 +21,12 @@ const reviews = [
 ];
 
 const cities = [
-  { name: 'Shifnal', tag: 'Headquarters', distance: '0 miles', projects: '64', response: 'Within 24 hrs', lat: 52.666, lon: -2.371, desc: 'Our home base, offering colour consultations, interior commissions, and site visits for period and modern homes.' },
-  { name: 'Telford', tag: 'Core Coverage', distance: '4 miles', projects: '38', response: '24–48 hrs', lat: 52.678, lon: -2.445, desc: 'Interior and exterior decorating across Telford, Wellington, Ironbridge, and nearby neighbourhoods.' },
-  { name: 'Bridgnorth', tag: 'Shropshire', distance: '11 miles', projects: '21', response: '24–48 hrs', lat: 52.535, lon: -2.418, desc: 'Careful decorating and paint finishes for historic cottages and contemporary homes.' },
-  { name: 'Newport', tag: 'Shropshire', distance: '8 miles', projects: '14', response: '24–48 hrs', lat: 52.768, lon: -2.378, desc: 'Feature walls, hallways, stairs, landings, and exterior refreshes for local homes.' },
-  { name: 'Shrewsbury', tag: 'Shropshire', distance: '18 miles', projects: '16', response: '48 hrs', lat: 52.707, lon: -2.754, desc: 'Residential redecorations and colour consultations across Shrewsbury and surrounding villages.' },
-  { name: 'Stafford', tag: 'Staffordshire', distance: '16 miles', projects: '12', response: '48 hrs', lat: 52.806, lon: -2.116, desc: 'Interior decorating, colour advice, and durable finishes for rural and suburban properties.' },
+  { name: 'Shifnal', tag: 'Headquarters', distance: '0 miles', projects: '64', response: 'Within 24 hrs', mapX: 56, mapY: 53, desc: 'Our home base, offering colour consultations, interior commissions, and site visits for period and modern homes.' },
+  { name: 'Telford', tag: 'Core Coverage', distance: '4 miles', projects: '38', response: '24–48 hrs', mapX: 37, mapY: 57, desc: 'Interior and exterior decorating across Telford, Wellington, Ironbridge, and nearby neighbourhoods.' },
+  { name: 'Bridgnorth', tag: 'Shropshire', distance: '11 miles', projects: '21', response: '24–48 hrs', mapX: 49, mapY: 82, desc: 'Careful decorating and paint finishes for historic cottages and contemporary homes.' },
+  { name: 'Newport', tag: 'Shropshire', distance: '8 miles', projects: '14', response: '24–48 hrs', mapX: 57, mapY: 26, desc: 'Feature walls, hallways, stairs, landings, and exterior refreshes for local homes.' },
+  { name: 'Shrewsbury', tag: 'Shropshire', distance: '18 miles', projects: '16', response: '48 hrs', mapX: 17, mapY: 43, desc: 'Residential redecorations and colour consultations across Shrewsbury and surrounding villages.' },
+  { name: 'Stafford', tag: 'Staffordshire', distance: '16 miles', projects: '12', response: '48 hrs', mapX: 84, mapY: 46, desc: 'Interior decorating, colour advice, and durable finishes for rural and suburban properties.' },
 ];
 
 const portfolioGrid = document.getElementById('portfolioGrid');
@@ -87,6 +87,15 @@ document.querySelectorAll('#reviewFilters [data-review-filter]').forEach(button 
   renderReviews(button.dataset.reviewFilter);
 }));
 
+document.getElementById('feedbackForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const values = new FormData(event.currentTarget);
+  const subject = encodeURIComponent(`Customer feedback — ${values.get('rating')} out of 5 stars`);
+  const body = encodeURIComponent(`Name: ${values.get('name')}\nTown: ${values.get('town') || 'Not provided'}\nService: ${values.get('service')}\nRating: ${values.get('rating')} out of 5 stars\n\n${values.get('message')}`);
+  document.getElementById('feedbackNote').textContent = 'Your email application should open with the feedback ready. Please send the email to submit your review.';
+  window.location.href = `mailto:hello@gpaintings.co.uk?subject=${subject}&body=${body}`;
+});
+
 const cityButtons = document.getElementById('cityButtons');
 cityButtons.innerHTML = cities.map((city, index) => `<button class="city-btn ${index === 0 ? 'active' : ''}" type="button" data-city="${index}">${city.name}</button>`).join('');
 function selectCity(index) {
@@ -98,38 +107,10 @@ function selectCity(index) {
   document.getElementById('cityProjects').textContent = city.projects;
   document.getElementById('cityResponse').textContent = city.response;
   document.getElementById('cityDesc').textContent = city.desc;
+  document.getElementById('serviceMapFrame').src = `https://maps.google.com/maps?q=${encodeURIComponent(`${city.name}, Shropshire, UK`)}&z=11&output=embed`;
   cityButtons.querySelectorAll('.city-btn').forEach((button, i) => button.classList.toggle('active', i === index));
-  drawGlobe();
 }
 cityButtons.querySelectorAll('.city-btn').forEach(button => button.addEventListener('click', () => selectCity(Number(button.dataset.city))));
-
-const canvas = document.getElementById('globeCanvas');
-const context = canvas.getContext('2d');
-function drawGlobe() {
-  const bounds = canvas.getBoundingClientRect();
-  if (!bounds.width) return;
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = bounds.width * ratio;
-  canvas.height = bounds.height * ratio;
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const width = bounds.width, height = bounds.height, cx = width / 2, cy = height / 2, radius = Math.min(width, height) * .38;
-  context.clearRect(0, 0, width, height);
-  context.strokeStyle = 'rgba(249,247,244,.14)';
-  context.lineWidth = 1;
-  for (const scale of [.35, .68, 1]) {
-    context.beginPath(); context.ellipse(cx, cy, radius * scale, radius * scale, 0, 0, Math.PI * 2); context.stroke();
-  }
-  context.beginPath(); context.ellipse(cx, cy, radius, radius * .4, 0, 0, Math.PI * 2); context.stroke();
-  cities.forEach((city, index) => {
-    const x = cx + ((city.lon + 2.45) * 210);
-    const y = cy - ((city.lat - 52.67) * 210);
-    context.beginPath(); context.arc(x, y, index === activeCity ? 6 : 4, 0, Math.PI * 2);
-    context.fillStyle = index === activeCity ? '#B8845B' : '#F9F7F4'; context.fill();
-    context.font = `${index === activeCity ? '600' : '400'} 11px "Plus Jakarta Sans", sans-serif`;
-    context.fillStyle = 'rgba(249,247,244,.9)'; context.fillText(city.name, x + 9, y + 4);
-  });
-}
-window.addEventListener('resize', drawGlobe);
 
 const mobileMenuButton = document.getElementById('mobileMenuBtn');
 const mobileMenu = document.getElementById('mobileMenu');

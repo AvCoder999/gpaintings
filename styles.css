@@ -57,16 +57,27 @@ html, body {
 
 .city-btn { padding: .55rem 1rem; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: rgba(249,247,244,.8); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
 .city-btn.active, .city-btn:hover { border-color: #183A32; background: #183A32; color: #F9F7F4; }
-.globe-wrap { position: relative; display: grid; width: min(100%, 520px); aspect-ratio: 1; place-items: center; }
-.globe-wrap::before { position: absolute; width: 78%; aspect-ratio: 1; border: 1px solid rgba(249,247,244,.2); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #28584c, #122923 65%, #0b1314); box-shadow: 0 0 90px rgba(24,58,50,.5); content: ''; }
-#globeCanvas { position: relative; width: 100%; height: 100%; touch-action: none; }
-.globe-wrap > span { position: absolute; bottom: 8%; padding: .45rem .8rem; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; background: rgba(255,255,255,.1); color: rgba(249,247,244,.8); font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; }
+.service-map { width: min(100%, 560px); aspect-ratio: 1.12; overflow: hidden; border: 1px solid rgba(249,247,244,.35); border-radius: 1.25rem; background: #e8e5d9; box-shadow: 0 24px 70px rgba(0,0,0,.24); }
+.service-map iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 .quoteForm label, #quoteForm label { display: block; color: #61605B; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
 #quoteForm input, #quoteForm select, #quoteForm textarea { display: block; width: 100%; margin-top: .5rem; padding: .8rem 1rem; border: 1px solid #E2DDD5; border-radius: .75rem; background: rgba(249,247,244,.5); color: #18191B; font-size: .85rem; letter-spacing: normal; text-transform: none; }
 #quoteForm input:focus, #quoteForm select:focus, #quoteForm textarea:focus { border-color: #183A32; outline: 2px solid rgba(24,58,50,.12); }
 .review-card { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.75rem; border: 1px solid #E2DDD5; border-radius: 1rem; background: white; }
 .review-card blockquote { color: #353535; font-size: .87rem; font-weight: 300; line-height: 1.8; }
+.feedback-form-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 2rem; padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid #E2DDD5; border-radius: 1rem; background: white; box-shadow: 0 16px 35px -28px rgba(24,25,27,.28); }
+.feedback-form { display: grid; gap: 1.25rem; }
+.feedback-form > label, .feedback-form .grid > label { display: block; color: #61605B; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+.feedback-form input:not([type="radio"]), .feedback-form select, .feedback-form textarea { display: block; width: 100%; margin-top: .5rem; padding: .8rem 1rem; border: 1px solid #E2DDD5; border-radius: .75rem; background: rgba(249,247,244,.5); color: #18191B; font-size: .85rem; letter-spacing: normal; text-transform: none; }
+.feedback-form input:focus, .feedback-form select:focus, .feedback-form textarea:focus { border-color: #183A32; outline: 2px solid rgba(24,58,50,.12); }
+.rating-fieldset { min-width: 0; border: 0; padding: 0; }
+.rating-fieldset legend { margin-bottom: .5rem; color: #61605B; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+.rating-options { display: flex; flex-direction: row-reverse; justify-content: flex-end; width: fit-content; }
+.rating-options input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+.rating-options label { padding: .1rem .18rem; color: #D8D2C8; cursor: pointer; font-size: 2rem; line-height: 1; transition: color .15s ease, transform .15s ease; }
+.rating-options label:hover, .rating-options label:hover ~ label, .rating-options input:checked ~ label { color: #B8845B; }
+.rating-options label:hover { transform: scale(1.12); }
+.rating-options input:focus-visible + label { outline: 2px solid #183A32; outline-offset: 3px; border-radius: .25rem; }
 
 .lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem; background: rgba(24,25,27,.86); backdrop-filter: blur(8px); }
 .lightbox.hidden { display: none; }
@@ -79,6 +90,7 @@ html, body {
 .toast.visible { transform: translateY(0); opacity: 1; }
 
 @media (max-width: 700px) {
+  .feedback-form-card { grid-template-columns: 1fr; }
   .lightbox-panel { grid-template-columns: 1fr; }
   .lightbox-panel > img { min-height: 260px; max-height: 45vh; }
   .lightbox-copy { padding: 1.4rem; }

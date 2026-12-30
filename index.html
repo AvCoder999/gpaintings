@@ -39,7 +39,7 @@
 
   <main id="top" class="pt-20">
     <section class="border-b border-hairline">
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 lg:min-h-[calc(100vh-5rem)] lg:grid-cols-2 lg:py-20">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-6 sm:px-8 lg:grid-cols-2 lg:py-8">
         <div class="reveal space-y-7">
           <div class="inline-flex items-center gap-3 rounded-full border border-hairline bg-cream/70 px-4 py-1.5"><span class="h-1.5 w-1.5 rounded-full bg-forest"></span><span class="text-[11px] uppercase tracking-[0.18em] text-muted">Shropshire &amp; West Midlands · Local craftsmanship</span></div>
           <h1 class="font-serif text-5xl font-normal leading-[1.04] sm:text-6xl">Bespoke Painting &amp; <span class="italic text-forest">Architectural</span> Finishing in Shifnal</h1>
@@ -75,12 +75,35 @@
     <section id="service-map" class="overflow-hidden border-b border-hairline bg-ink py-24 text-alabaster sm:py-28">
       <div class="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
         <div class="reveal space-y-7"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Service Area</p><h2 class="font-serif text-4xl sm:text-5xl">Rooted in Shifnal, serving across Shropshire</h2><p class="mt-4 text-sm font-light leading-relaxed text-alabaster/70">Choose a nearby town to see more about our local service coverage.</p></div><div id="cityButtons" class="flex flex-wrap gap-2.5"></div><div class="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-6"><div class="flex items-center justify-between"><div><p id="cityTag" class="text-[10px] uppercase tracking-widest text-terracotta">Headquarters</p><h3 id="cityName" class="font-serif text-3xl">Shifnal</h3></div><span id="cityDistance" class="rounded-full bg-forest px-3 py-1 text-xs">0 miles</span></div><p id="cityDesc" class="text-sm font-light leading-relaxed text-alabaster/75"></p><div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-4"><div><p class="text-[10px] uppercase tracking-widest text-alabaster/50">Projects completed</p><p id="cityProjects" class="font-serif text-2xl">64</p></div><div><p class="text-[10px] uppercase tracking-widest text-alabaster/50">Response time</p><p id="cityResponse" class="font-serif text-2xl">Within 24 hrs</p></div></div></div></div>
-        <div class="reveal flex justify-center"><div class="globe-wrap"><canvas id="globeCanvas" aria-label="Illustration of the Shropshire service area"></canvas><span>Shifnal · Telford · Shropshire</span></div></div>
+        <div class="reveal flex justify-center"><div class="service-map">
+          <iframe id="serviceMapFrame" title="Google Map showing the selected service area" src="https://maps.google.com/maps?q=Shifnal%2C%20Shropshire%2C%20UK&z=10&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div></div>
       </div>
     </section>
 
     <section id="reviews" class="border-b border-hairline py-24 sm:py-28">
-      <div class="mx-auto max-w-7xl px-5 sm:px-8"><div class="reveal mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Homeowner Reviews</p><h2 class="font-serif text-4xl sm:text-5xl">Trusted by Shropshire homes</h2><p class="mt-4 text-sm text-muted">★★★★★ &nbsp; 4.9 / 5 · Client feedback</p></div><div id="reviewFilters" class="flex flex-wrap gap-2"><button class="filter-tab active" data-review-filter="all">All</button><button class="filter-tab" data-review-filter="interior">Interior</button><button class="filter-tab" data-review-filter="exterior">Exterior</button><button class="filter-tab" data-review-filter="consultation">Consultation</button></div></div><div id="reviewsGrid" class="grid gap-7 md:grid-cols-2 lg:grid-cols-3"></div></div>
+      <div class="mx-auto max-w-7xl px-5 sm:px-8"><div class="reveal mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><p class="mb-3 text-[11px] uppercase tracking-[0.24em] text-terracotta">Homeowner Reviews</p><h2 class="font-serif text-4xl sm:text-5xl">Trusted by Shropshire homes</h2><p class="mt-4 text-sm text-muted">★★★★★ &nbsp; 4.9 / 5 · Client feedback</p></div><div id="reviewFilters" class="flex flex-wrap gap-2"><button class="filter-tab active" data-review-filter="all">All</button><button class="filter-tab" data-review-filter="interior">Interior</button><button class="filter-tab" data-review-filter="exterior">Exterior</button><button class="filter-tab" data-review-filter="consultation">Consultation</button></div></div><div id="reviewsGrid" class="grid gap-7 md:grid-cols-2 lg:grid-cols-3"></div>
+        <div class="reveal feedback-form-card mt-14">
+          <div class="max-w-2xl"><p class="mb-2 text-[11px] uppercase tracking-[0.24em] text-terracotta">Your Experience</p><h3 class="font-serif text-3xl sm:text-4xl">Leave a review</h3><p class="mt-3 text-sm font-light leading-relaxed text-muted">We’d love to hear how your project went. Choose a rating from 1 to 5 stars and share a few words.</p></div>
+          <form id="feedbackForm" class="feedback-form">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <label>Your Name *<input name="name" type="text" autocomplete="name" required placeholder="Your name" /></label>
+              <label>Town<input name="town" type="text" autocomplete="address-level2" placeholder="e.g. Shifnal" /></label>
+            </div>
+            <label>Service Type<select name="service"><option>Interior Painting</option><option>Exterior Painting</option><option>Colour Consultation</option><option>Other</option></select></label>
+            <fieldset class="rating-fieldset"><legend>Your Rating *</legend><div class="rating-options" role="radiogroup" aria-label="Rate your experience from 1 to 5 stars">
+              <input id="feedbackRating1" type="radio" name="rating" value="1" required /><label for="feedbackRating1" aria-label="1 star">★</label>
+              <input id="feedbackRating2" type="radio" name="rating" value="2" /><label for="feedbackRating2" aria-label="2 stars">★</label>
+              <input id="feedbackRating3" type="radio" name="rating" value="3" /><label for="feedbackRating3" aria-label="3 stars">★</label>
+              <input id="feedbackRating4" type="radio" name="rating" value="4" /><label for="feedbackRating4" aria-label="4 stars">★</label>
+              <input id="feedbackRating5" type="radio" name="rating" value="5" /><label for="feedbackRating5" aria-label="5 stars">★</label>
+            </div></fieldset>
+            <label>Your Feedback *<textarea name="message" rows="4" required maxlength="1200" placeholder="Tell us about your experience"></textarea></label>
+            <button class="w-full rounded-full bg-ink py-4 text-xs uppercase tracking-widest text-alabaster hover:bg-forest" type="submit">Send Feedback</button>
+            <p id="feedbackNote" class="text-xs leading-relaxed text-muted" role="status">Submitting opens your email application with the review prepared for hello@gpaintings.co.uk. It won’t be posted publicly automatically.</p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <section id="quote" class="bg-cream/45 py-24 sm:py-28">
